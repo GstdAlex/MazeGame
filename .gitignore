@@ -1,8 +1,15 @@
-# IDE配置
+# IDE 配置
+.idea/
+.vs/
 .vscode/
 
 # 编译产物
+cmake-build-*/
 build/
+out/
+
+# CMake 本地配置
+CMakeUserPresets.json
 
 # 智能体配置
 .claude/
@@ -10,3 +17,5 @@ build/
 
 # 学校资料
 资料/
+# 二进制文件
+*.exe
