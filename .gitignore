@@ -1,0 +1,8 @@
+# IDE配置
+.vscode/
+
+# 编译产物
+build/
+
+# 智能体配置
+.claude/
