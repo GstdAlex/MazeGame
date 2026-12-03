@@ -1,9 +1,12 @@
 #include "maze.h"
+#include "raylib.h"
 #include <fstream>
 #include <iostream>
 #include <format>
 #include <utility>
-
+#include <queue>
+#include <vector>
+#include <algorithm>
 /*
     将所有迷宫图片读入显存
 */
@@ -69,9 +72,53 @@ void Maze::load_maze(const std::string& maze_file){
     }
 }
 
+void Maze::compute_shortest_path(){
+    int rows = static_cast<int>(tiles.size());
+    int cols = static_cast<int>(tiles[0].size());
+
+    std::vector<std::vector<bool>> visited(rows,
+    std::vector<bool>(cols, false));
+    std::vector<std::vector<Coordinate>> from(rows,
+        std::vector<Coordinate>(cols, {-1, -1}));
+    std::queue<Coordinate> q;
+
+    q.push(start_coord);
+    visited[start_coord.y][start_coord.x] = true;
+
+    const int dx[4] = {1, -1, 0, 0};   // 右 左 下 上
+    const int dy[4] = {0, 0, 1, -1};
+
+    while (!q.empty()) {
+        Coordinate cur = q.front(); q.pop();
+        if (cur.x == end_coord.x && cur.y == end_coord.y) break;
+
+        for (int d = 0; d < 4; ++d) {
+            Coordinate nb{cur.x + dx[d], cur.y + dy[d]};
+            if (nb.x < 0 || nb.x >= cols || nb.y < 0 || nb.y >=rows) continue;
+            if (tiles[nb.y][nb.x].type == WALL) continue;
+            if (visited[nb.y][nb.x]) continue;
+
+            visited[nb.y][nb.x] = true;
+            from[nb.y][nb.x] = cur;
+            q.push(nb);
+        }
+    }
+    if (!visited[end_coord.y][end_coord.x]) return;
+
+    shortest_path.clear();
+    Coordinate cur = end_coord;
+    while (true) {
+        shortest_path.push_back(cur);
+        if (cur.x == start_coord.x && cur.y == start_coord.y)break;
+        cur = from[cur.y][cur.x];
+    }
+    std::reverse(shortest_path.begin(), shortest_path.end());
+}
+
 Maze::Maze(const std::string& maze_file){
     load_textures();
     load_maze(maze_file);
+    compute_shortest_path();
 }
 
 Maze::~Maze(){
@@ -90,6 +137,13 @@ void Maze::draw() const {
         for(const auto& tile : row){
             auto texture_it {textures.find(tile.type)};
             DrawTextureV(texture_it->second, tile.position, WHITE);
+        }
+    }
+    if (show_path){
+        for (const auto& coor : shortest_path){
+            DrawRectangleV(get_tile_position(coor),
+                        {TILE_WIDTH, TILE_HEIGHT},
+                        ColorAlpha(GREEN, 0.4F));
         }
     }
 }
@@ -124,3 +178,5 @@ auto Maze::get_tile_type(const Coordinate coor) const -> TileType{
 auto Maze::get_tile_position(const Coordinate coor) const -> Vector2{
     return tiles[coor.y][coor.x].position;
 }
+
+void Maze::toggle_path(){show_path = !show_path;}

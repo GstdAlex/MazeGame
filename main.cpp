@@ -9,6 +9,8 @@ int main(){
     Player player(maze);
 
     while (!WindowShouldClose()){
+        if (IsKeyPressed(KEY_V)) maze.toggle_path();
+
 
         player.update();
 
