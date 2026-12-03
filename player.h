@@ -8,11 +8,6 @@ player.h 头文件定义所有和角色相关的内容
 #include "raylib.h"
 #include "maze.h"
 
-// 当前角色的状态
-enum PlayerState{
-    STANDING = -1, DOWN, LEFT, RIGHT, UP 
-};
-
 struct Player{
 private:
     Texture2D texture; // 角色的贴图
@@ -36,6 +31,8 @@ public:
 
     void update(); // 根据按键以及角色状态更新角色的位置
     void draw() const; // 将角色绘制到屏幕
+    Coordinate get_cur_postion()const;
+    PlayerState get_cur_state()const;
 };
 
 #endif

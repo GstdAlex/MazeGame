@@ -1,4 +1,5 @@
 #include "player.h"
+#include "maze.h"
 #include "raymath.h"
 #include <cmath>
 
@@ -117,4 +118,12 @@ void Player::control_update(){
     //更新目标位置和当前位置
     target_position = maze.get_tile_position(target_coor);
     curr_coor = target_coor;
+}
+
+Coordinate Player::get_cur_postion() const{
+    return curr_coor;
+}
+
+PlayerState Player::get_cur_state() const{
+    return state;
 }

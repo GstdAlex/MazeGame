@@ -72,7 +72,7 @@ void Maze::load_maze(const std::string& maze_file){
     }
 }
 
-void Maze::compute_shortest_path(){
+void Maze::compute_shortest_path(const Coordinate player_position){
     int rows = static_cast<int>(tiles.size());
     int cols = static_cast<int>(tiles[0].size());
 
@@ -82,8 +82,8 @@ void Maze::compute_shortest_path(){
         std::vector<Coordinate>(cols, {-1, -1}));
     std::queue<Coordinate> q;
 
-    q.push(start_coord);
-    visited[start_coord.y][start_coord.x] = true;
+    q.push(player_position);
+    visited[player_position.y][player_position.x] = true;
 
     const int dx[4] = {1, -1, 0, 0};   // 右 左 下 上
     const int dy[4] = {0, 0, 1, -1};
@@ -109,7 +109,7 @@ void Maze::compute_shortest_path(){
     Coordinate cur = end_coord;
     while (true) {
         shortest_path.push_back(cur);
-        if (cur.x == start_coord.x && cur.y == start_coord.y)break;
+        if (cur == player_position)break;
         cur = from[cur.y][cur.x];
     }
     std::reverse(shortest_path.begin(), shortest_path.end());
@@ -118,7 +118,6 @@ void Maze::compute_shortest_path(){
 Maze::Maze(const std::string& maze_file){
     load_textures();
     load_maze(maze_file);
-    compute_shortest_path();
 }
 
 Maze::~Maze(){
@@ -132,14 +131,14 @@ Maze::~Maze(){
 /*
     在屏幕上绘制迷宫
 */
-void Maze::draw() const {
+void Maze::draw(const PlayerState state) const {
     for(const auto& row : tiles){
         for(const auto& tile : row){
             auto texture_it {textures.find(tile.type)};
             DrawTextureV(texture_it->second, tile.position, WHITE);
         }
     }
-    if (show_path){
+    if (show_path && state == STANDING){
         for (const auto& coor : shortest_path){
             DrawRectangleV(get_tile_position(coor),
                         {TILE_WIDTH, TILE_HEIGHT},
@@ -179,4 +178,16 @@ auto Maze::get_tile_position(const Coordinate coor) const -> Vector2{
     return tiles[coor.y][coor.x].position;
 }
 
-void Maze::toggle_path(){show_path = !show_path;}
+void Maze::toggle_path(){
+    show_path = !show_path;
+    last_from = {-2, -2};
+}
+
+void Maze::update_path(const Coordinate player_position){
+    if (!show_path) return;
+    if (last_from == player_position) return;
+    compute_shortest_path(player_position);
+    last_from = player_position;
+}
+
+bool Maze::is_path_visible() const{return show_path;}
