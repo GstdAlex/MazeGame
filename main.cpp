@@ -4,12 +4,14 @@
 #include "player.h"
 
 int main(){
-    InitWindow(800, 280, "maze_game");
+    InitWindow(800, 480, "maze_game");
 
     // 注释均为20*20地图配置
     // InitWindow(1400, 960, "maze_game");
     
-    Maze maze("../assets/maze1.txt");
+    Maze maze("../assets/maze0.txt");
+    // Maze maze("../assets/maze1.txt");
+    
     Player player(maze);
 
     //Rectangle path_button{970, 20, 120, 60};
